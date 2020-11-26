@@ -16,6 +16,7 @@ env
   key2: value2
 ```
 * This is a bit of a pain though if you have lots of environment variables, so might be better to look into a way of setting this up in a common file to load from. And what about secrets?
+* Secrets can be set up in the settings tab of the repo, though not sure how that should be managed locally
 * Using a config file to load from environment variables is a pain if you want to modify them for e.g. testing. Say if you want to override `process.env.DATABASE_URI` with a `JEST_WORKER_ID` appended to it, so the databases are unique. So you use `dotenv.config()` to load up the initial value, then you override it. But dotenv only runs the first time, so it doesn't pick up the new value. If the code directly references `process.env` then that works. Doesn't feel right though
 * Local commits aren't showing up as signed, so check out https://docs.github.com/en/free-pro-team@latest/github/authenticating-to-github/managing-commit-signature-verification
 
