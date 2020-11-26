@@ -18,6 +18,30 @@ env
 * This is a bit of a pain though if you have lots of environment variables, so might be better to look into a way of setting this up in a common file to load from. And what about secrets?
 * Secrets can be set up in the settings tab of the repo, though not sure how that should be managed locally
 * Using a config file to load from environment variables is a pain if you want to modify them for e.g. testing. Say if you want to override `process.env.DATABASE_URI` with a `JEST_WORKER_ID` appended to it, so the databases are unique. So you use `dotenv.config()` to load up the initial value, then you override it. But dotenv only runs the first time, so it doesn't pick up the new value. If the code directly references `process.env` then that works. Doesn't feel right though
+* Possible answer to the above - instead of the config file running `dotenv.config()` once at the beginning and then exporting constant values directly, expose them as functions that are called at run-time. Upside - we can change the environment variable after the process starts and anything that accesses it later will pick up the later version. Downside - we lose the initial start-up check that all variables are defined. Possible solution to that - validate all the defined fields in the config file have an initial value, but still expose the function version of it.
+Change:
+```
+const validate = (variable: string) => {
+  const value = process.env[variable];
+  if (!value) {
+    throw new Error(`Missing environment variable: ${variable}`);
+  }
+  return value;
+};
+```
+to:
+```
+const validate = (variable: string) => {
+  () => {
+    const value = process.env[variable];
+    if (!value) {
+      throw new Error(`Missing environment variable: ${variable}`);
+    }
+    return value;
+  }
+};
+```
+
 * Local commits aren't showing up as signed, so check out https://docs.github.com/en/free-pro-team@latest/github/authenticating-to-github/managing-commit-signature-verification
 
 ## Auth0
